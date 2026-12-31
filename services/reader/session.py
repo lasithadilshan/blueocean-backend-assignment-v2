@@ -112,16 +112,6 @@ class SessionRunner:
                 await writer.drain()
                 last_sent = time.monotonic()
 
-        async def read_next_frame(timeout_s: float) -> dict[str, Any] | None:
-            while True:
-                chunk = await asyncio.wait_for(reader.read(65_536), timeout=timeout_s)
-                if not chunk:
-                    return None
-                frames = decoder.feed(chunk)
-                if frames:
-                    return frames[0]
-                # unreachable unless partial frame; continue reading
-
         try:
             # 1. LOGON handshake
             await send_frame(
