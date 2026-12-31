@@ -1,0 +1,14 @@
+.git
+.venv
+venv
+**/__pycache__
+*.py[cod]
+*.zip
+node_modules
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.env
+.DS_Store
+docs
+*.md
