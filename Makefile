@@ -10,13 +10,13 @@ clean:
 	docker compose down -v
 
 watch:
-	docker compose --profile tools run --rm verify python verify.py watch --api http://api:8080 --gateway http://gateway:7101
+	docker compose --profile tools run --no-deps --rm verify python verify.py watch --api http://api:8080 --gateway http://gateway:7101
 
 verify:
-	docker compose --profile tools run --rm verify
+	docker compose --profile tools run --no-deps --rm verify
 
 test:
-	docker compose --profile test run --rm tests
+	docker compose --profile test run --build --no-deps --rm tests
 
 scale:
 	docker compose up -d --scale consumer=6 --scale payouts=3 --scale reader=2 --no-recreate

@@ -10,7 +10,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
-ignore = ["E501"]
+ignore = ["E501", "SIM105"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -22,6 +22,7 @@ check_untyped_defs = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+cache_dir = "/tmp/pytest_cache"
 addopts = "-ra --strict-markers"
 markers = [
     "integration: requires running PostgreSQL and/or Redis",

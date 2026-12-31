@@ -105,9 +105,10 @@ def consumer_loop(settings: Settings, stop_event: threading.Event) -> None:
                     positions = consumer.position(assigned_partitions)
                     for tp in positions:
                         try:
+                            if tp.offset < 0:
+                                continue
                             _lo, hi = consumer.get_watermark_offsets(tp, timeout=1.0, cached=False)
-                            pos = max(0, tp.offset) if tp.offset >= 0 else 0
-                            lag = max(0, hi - pos)
+                            lag = max(0, hi - tp.offset)
                             PARTITION_LAG.labels(partition=str(tp.partition)).set(lag)
                             lag_map[str(tp.partition)] = lag
                         except Exception:

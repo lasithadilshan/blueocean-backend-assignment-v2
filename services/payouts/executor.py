@@ -8,7 +8,7 @@ import os
 import socket
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 from prometheus_client import Counter
@@ -70,7 +70,7 @@ class PayoutExecutor:
         limiter: DistributedLimiter,
         owner_id: str | None = None,
         min_absent_age_s: float = DEFAULT_MIN_ABSENT_AGE_S,
-        first_search_delay_s: float = DEFAULT_FIRST_SEARCH_DELAY_S,
+        first_search_delay_s: float | None = None,
         lease_s: int = DEFAULT_LEASE_S,
         search_lag_s: float = 3.0,
     ) -> None:
@@ -80,7 +80,11 @@ class PayoutExecutor:
         self.limiter = limiter
         self.owner_id = owner_id or f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:6]}"
         self.min_absent_age_s = min_absent_age_s
-        self.first_search_delay_s = max(first_search_delay_s, search_lag_s + 1.5)
+        self.first_search_delay_s = (
+            max(DEFAULT_FIRST_SEARCH_DELAY_S, search_lag_s + 1.5)
+            if first_search_delay_s is None
+            else first_search_delay_s
+        )
         self.lease_s = lease_s
 
     async def claim_batch(self, limit: int = 8) -> list[ClaimedPayout]:
@@ -383,10 +387,10 @@ class PayoutExecutor:
         if p.elapsed_since_send_s is not None:
             elapsed = max(0.0, p.elapsed_since_send_s)
         else:
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             last_sent = p.last_sent_at
             if last_sent.tzinfo is None:
-                last_sent = last_sent.replace(tzinfo=timezone.utc)
+                last_sent = last_sent.replace(tzinfo=UTC)
             elapsed = max(0.0, (now - last_sent).total_seconds())
 
         if elapsed < self.first_search_delay_s:
